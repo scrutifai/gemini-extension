@@ -1,6 +1,6 @@
 {
   "name": "scrutifai",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "ScrutifAI computers for Gemini CLI: Linux desktops with the apps installed, a Lead and its workers as a team, and a link to watch them work",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
