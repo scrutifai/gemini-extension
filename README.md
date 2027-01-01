@@ -1,8 +1,8 @@
 # ScrutifAI for Gemini CLI
 
 Gives Gemini CLI its own computers: Linux desktops with LibreOffice, Python, a browser and other apps already installed.
-You watch every computer live in your browser and can step in at any time. For bigger jobs, Gemini can lead a team of up
-to three workers, each on its own computer.
+You watch every computer live in your browser and can step in at any time. For bigger jobs, Gemini can lead a team of
+agents, each on its own computer.
 
 ## Install
 

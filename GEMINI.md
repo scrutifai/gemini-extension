@@ -72,45 +72,53 @@ Never open or run a downloaded file yourself. The user decides what to do with i
 
 ## Teams
 
-A team is a Lead and its workers, each on its own ScrutifAI computer with its own agent. The Lead has up to 3 workers of its own. The user watches all of
-them on one page (the watch link), chats with each agent there and gets the shared files. The rules for computers above hold for every computer.
+A team is a Lead and its workers, each on its own ScrutifAI computer with its own agent. The user
+watches all of them on one page (the watch link), chats with each agent there and gets the shared files. The rules for
+computers above hold for every computer.
 
-Bigger teams: the Lead can also propose up to 3 sub-Leads (an entry with `role: "lead"` in `propose_workers`). Each
-sub-Lead leads up to 3 workers of its own in its own channel and reports to the Lead. With ScrutifAI on the user's own
-PC there is one more level, as an experimental choice: `start_team` takes a `layout` with `group_leads` and
-`group_workers`, and each sub-Lead may then propose up to 3 group Leads with up to 3 workers each (52 computers at
-most, never more than the PC runs at once, and not tested at that size yet). ScrutifAI's servers do not have that
-level. How many computers a team may have depends on where it runs: `team_status` shows the room left.
+How many computers a team may have depends on the user's ScrutifAI plan, and the Lead's own computer counts too. Plans
+are at https://scrutifai.com/pricing. A proposal that is too big is refused with the reason: tell the user, and propose
+fewer.
+
+Bigger teams: the Lead can also propose sub-Leads (an entry with `role: "lead"` in `propose_workers`). Each sub-Lead
+leads workers of its own in its own channel and reports to the Lead.
 
 ### Two ways to start
 
-1. **The launcher (best).** The user runs `npx scrutifai team "<task>"` in a terminal. It starts the Lead's agent on the user's machine, and each worker's agent when the user presses
-   **Start workers**. Give the user the watch link it prints.
+1. **The launcher (best).** The user runs `npx scrutifai team "<task>" --place cloud` in a terminal. It starts the
+   Lead's agent on the user's machine, and each worker's agent when the user presses **Start workers**. Give the user the watch link it prints.
 2. **You are the Lead.** Call `start_team` with a `name`, the `task` and `agent: "gemini"`. It returns `team_id`, `lead_run_id` and
    `watch_url`. Give the user the `watch_url` at once, as a link. Drive the Lead computer with the computer tools and
    `lead_run_id`.
 
 ### The Lead's flow
 
-1. **Plan.** Split the work. Decide how many workers (0 to 3) and a model for each: the model the user names wins;
-   otherwise one of the models `team_status` lists. When it lists none (a team you made with `start_team`), leave
-   `model` out to run your own tool's default model on the user's computer, or name a model that computer has: an
-   exact id or name, or a family word such as `sonnet`. A model it does not have stops that worker, with the reason in
+1. **Plan.** Split the work. Use a worker only for a part that can run beside the others. The model the
+   user names wins. Otherwise leave `model` out to run your own tool's default model on the user's computer, or name a
+   model that computer has, as an exact id when you can. A model it does not have stops that worker, with the reason in
    #team: it is never swapped for another.
-2. **Propose.** Call `propose_workers` with `workers` (each a full, self-contained `task`, and a `model` when you name one) and a short
-   `note` that explains the split and the models. Give each worker a `job` too, a short title such as
-   "Researcher". Then wait for the user: they press **Start workers** on the team page. When the user turned auto start
-   on, a proposal that fits their set-up starts at once. Never start workers another way. If the answer says workers need the launcher, give the user the exact
-   command it names (`npx scrutifai team --attach <team id>`).
-3. **Organise.** When the workers start, pin the plan and each worker's task with `team_pin`, and post in #team with
-   `team_post`, naming each worker (`@W1 your task is pinned`). Then do your own part on your computer.
-4. **Check.** Use `team_status`, `worker_messages`, and a `screenshot` or `zoom` of a worker's computer. Only look at a
-   worker's computer: never click or type on it.
-5. **Combine.** Put the final result in `/home/agent/output` on the Lead computer and show it on the desktop.
-   `/home/agent/team` is shared by every computer of the team. Files attached to a message arrive in
-   `/home/agent/files/from-<sender>/`.
+2. **Propose.** Call `propose_workers` with `run_id` (your `lead_run_id`), `workers` and a short `note` that explains the
+   split and the models. Each worker needs a full, self-contained `task`, because you may not be able to write to it
+   later: the goal, the inputs, the exact output file in `/home/agent/team`, and the checks to run. Give each worker a
+   `job` too, a short title such as "Researcher". Then wait for the user: they press **Start workers** on the team page.
+   When you gave `start_team` a `layout`, auto start is on unless you or the user turned it off, and a proposal that fits
+   the layout starts at once. So give a `layout` only when the user asked for that team shape, and tell them auto start
+   is on. Never start workers another way. If the answer says workers need the
+   launcher, give the user the exact command it names (`npx scrutifai team --attach <team id>`).
+3. **Do your own part** on your computer. Workers' messages to you come with your tool results and through
+   `wait_for_message` with `lead_run_id`. `send_message` goes to the user, not to the workers. When a worker needs a
+   correction, make it yourself, or ask the user to write to that worker on the team page.
+4. **Check.** Open each worker's files in `/home/agent/team`, which every computer of the team shares. To see a worker's
+   screen, take its `run_id` from `list_computers` and use `screenshot` or `zoom`. Only look at a worker's computer:
+   never click or type on it.
+5. **Combine.** Put the final result in `/home/agent/output` on the Lead computer and show it on the desktop. Mark the
+   finished files with `deliver`, so the user sees them first on the team page.
 6. **Report.** Post the result with `send_message`, ask the user what to change, then keep waiting with
-   `wait_for_message` and act on each answer. Do not end the team on your own.
+   `wait_for_message` and act on each answer. When the user adds computers or asks for more, propose that many workers at
+   once. Do not end the team on your own.
+
+If you have the tools `team_status`, `team_post` and `team_pin`, use them too: `team_status` shows the computers and
+models the team may have, and `team_post` writes to the workers.
 
 ### Rules for every member
 
